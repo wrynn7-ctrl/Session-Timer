@@ -254,6 +254,8 @@ if not hit:
     fail('the widget\'s "Start session" button is not on the home screen')
 _, _, bx, by = hit
 print('widget button at %d,%d' % (bx, by), flush=True)
+if not find(r'00:00', timeout=20):
+    fail('the widget should show 00:00 while the timer is off')
 
 # 7. Start a session from the widget. The app should open with the timer running.
 adb('shell', 'input', 'tap', str(bx), str(by))
@@ -283,4 +285,15 @@ time.sleep(3)
 shot('widget-after-end')
 if not find(r'Start session', timeout=30):
     fail('the widget should read "Start session" again after the session ended')
+# A widget that is off must stay at zero. Leave it a while, then make the launcher draw it again
+# by opening the recent apps screen and coming back.
+time.sleep(40)
+adb('shell', 'input', 'keyevent', 'KEYCODE_APP_SWITCH')
+time.sleep(3)
+adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+time.sleep(3)
+shot('widget-still-zero')
+if not find(r'00:00', timeout=20):
+    fail('the widget drifted off 00:00 while the timer was off')
+print('widget stayed at 00:00 with the timer off', flush=True)
 print('PASSED: the widget started and ended a session, and the log now holds 2 sessions.')

@@ -164,7 +164,11 @@ remembers where the button is.
 Android's screen reader often cannot answer while the widget's clock is ticking, so the script
 falls back to the remembered position. It then waits for the app's main button to read "Start
 session" again and checks that the log holds two sessions: the one from the export check and this
-one. Last, it checks the widget reads "Start session" again.
+one. Then it checks the widget reads "Start session" again.
+
+**9. The widget stays at zero.** With the timer off, the script waits 40 seconds, opens the
+recent apps screen and returns home so the launcher draws the widget again, and checks it still
+reads "00:00". Step 6 makes the same check before the first session.
 
 `wait_label()` is the helper behind those waits: it polls one of the app's buttons until it is
 visible with the expected label.

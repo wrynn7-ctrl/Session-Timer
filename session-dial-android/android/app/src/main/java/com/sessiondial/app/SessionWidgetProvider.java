@@ -8,6 +8,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.SystemClock;
+import android.text.format.DateUtils;
+import android.view.View;
 import android.widget.RemoteViews;
 
 /**
@@ -53,9 +55,14 @@ public class SessionWidgetProvider extends AppWidgetProvider {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_session);
         int statusText = idle ? R.string.widget_ready : running ? R.string.widget_running : R.string.widget_paused;
         views.setTextViewText(R.id.widget_status, context.getString(statusText, p.getInt("targetMin", 53)));
-        // Android's own ticking clock view. Given the moment the count began, it keeps itself up
-        // to date while running, so the widget needs no updates in between.
+        // While running: Android's own ticking clock view. Given the moment the count began, it
+        // keeps itself up to date, so the widget needs no updates in between.
+        // Idle or paused: plain text. A stopped clock view would not hold its number; it shows
+        // "now minus the start moment" afresh each time the launcher redraws the widget.
         views.setChronometer(R.id.widget_time, SystemClock.elapsedRealtime() - elapsed, null, running);
+        views.setTextViewText(R.id.widget_time_fixed, DateUtils.formatElapsedTime(elapsed / 1000));
+        views.setViewVisibility(R.id.widget_time, running ? View.VISIBLE : View.GONE);
+        views.setViewVisibility(R.id.widget_time_fixed, running ? View.GONE : View.VISIBLE);
         views.setTextViewText(R.id.widget_button, context.getString(idle ? R.string.widget_start : R.string.widget_end));
         views.setOnClickPendingIntent(R.id.widget_button, openApp(context, idle ? ACTION_START : ACTION_END, idle ? 1 : 2));
         views.setOnClickPendingIntent(R.id.widget_root, openApp(context, Intent.ACTION_MAIN, 0));

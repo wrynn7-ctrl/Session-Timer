@@ -48,9 +48,14 @@ whenever the page reports a change.
 1. Reads the stored status, start time, banked time and planned length.
 2. Works out elapsed time with the same sum the page uses: banked time plus the current stretch.
 3. Sets the status line: "Ready · 53 min", "In session · 53 min" or "Paused · 53 min".
-4. Sets the clock. `setChronometer` uses Android's own ticking clock view. Given the moment the
-   count began, it keeps itself up to date while running, so the app sends nothing in between and
-   uses no battery for it. When paused or idle it shows a fixed time.
+4. Sets the time. Two views share the spot and `setViewVisibility` shows one of them:
+   - *While running*, `setChronometer` drives Android's own ticking clock view. Given the moment
+     the count began, it keeps itself up to date, so the app sends nothing in between and uses no
+     battery for it.
+   - *When idle or paused*, a plain text view shows a fixed number ("00:00", or the time banked
+     before the pause). The clock view cannot be used here. It stores a start moment, not a
+     number, so a stopped one shows "now minus the start moment" afresh every time the launcher
+     redraws the widget, and the display creeps upwards with the timer off.
 5. Sets the button to "Start session" when idle and "End and log" otherwise, and attaches the
    matching tap.
 6. Makes a tap anywhere else on the widget simply open the app.
@@ -99,8 +104,8 @@ told.
 
 ## The layout and its resources
 
-**`widget_session.xml`** is a row: on the left a column with the status line and the clock, on
-the right the button. Widgets may only use a short list of basic views, so the button is a
+**`widget_session.xml`** is a row: on the left a column with the status line and the time (the
+clock view and the plain text view described above, one of them hidden), on the right the button. Widgets may only use a short list of basic views, so the button is a
 `TextView` with a rounded background, not a real `Button`.
 
 **`session_widget_info.xml`** tells the launcher:

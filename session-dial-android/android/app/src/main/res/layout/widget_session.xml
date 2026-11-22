@@ -31,11 +31,25 @@
             android:textSize="11sp"
             android:textStyle="bold" />
 
+        <!-- Two views share this spot and only one shows at a time. The ticking clock is used
+             while a session runs. The plain text is used when the timer is idle or paused,
+             because a stopped clock view does not hold its number: each time the launcher
+             redraws the widget it would show the time since the last update. -->
         <Chronometer
             android:id="@+id/widget_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="serif"
+            android:textColor="@color/widget_ink"
+            android:textSize="26sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/widget_time_fixed"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="serif"
+            android:text="@string/widget_preview_time"
             android:textColor="@color/widget_ink"
             android:textSize="26sp" />
     </LinearLayout>
